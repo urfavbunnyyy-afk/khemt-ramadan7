@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>خيمة النجع — هدايا رمضان الليبية</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-sky: #F4E8D6;
+      --bg-sand: #EAD3B2;
+      --card: #FFFBF4;
+      --card-soft: #F7EFE2;
+      --brown: #4A2416;
+      --brown-hover: #36190F;
+      --brown-soft: #7E5640;
+      --gold: #C88F36;
+      --terra: #A84534;
+      --border: #E5D4BC;
+      --shadow: 0 12px 32px rgba(74, 36, 22, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #E8D7BE 0%, #D9C09D 100%);
+      color: var(--brown);
+    }
+
+    .app-shell {
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 48px rgba(74, 36, 22, 0.16);
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 251, 244, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--brown);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--terra);
+      box-shadow: 0 0 0 4px rgba(168, 69, 52, 0.16);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--brown);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn:hover { background: var(--card-soft); }
+
+    /* Views */
+    .view { display: none; flex: 1; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* Scene Container */
+    .scene-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3.35;
+      background: linear-gradient(180deg, #F6ECDC 0%, #F1DFC2 55%, #E6CAA0 100%);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    /* Soft sand dunes */
+    .dune {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .dune-1 {
+      width: 110%;
+      height: 46%;
+      bottom: 18%;
+      left: -25%;
+      background: radial-gradient(ellipse at 50% 30%, #EFDCBE, #E3C79D);
+      z-index: 0;
+    }
+    .dune-2 {
+      width: 110%;
+      height: 42%;
+      bottom: 15%;
+      right: -30%;
+      background: radial-gradient(ellipse at 50% 30%, #F2E2C7, #DFBE90);
+      z-index: 0;
+    }
+    .crescent {
+      position: absolute;
+      top: 8%;
+      right: 52%;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      box-shadow: -8px 2px 0 0 #E5B95C;
+      opacity: 0.72;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .layer {
+      position: absolute;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .layer img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 8px rgba(74, 36, 22, 0.14));
+    }
+
+    /* Layer positions matching harmonious mockup */
+    .el-palm     { width: 27%; left: 2%;   bottom: 42%; z-index: 1; }
+    .el-tent     { width: 46%; right: 12%; bottom: 42%; z-index: 1; }
+    .el-pots     { width: 23%; left: 2%;   bottom: 38%; z-index: 2; }
+    .el-camel    { width: 19%; right: 1%;  bottom: 40%; z-index: 2; }
+    .el-hay      { width: 14%; right: 1%;  bottom: 29%; z-index: 3; }
+    .el-sheep    { width: 11.5%; right: 2%; bottom: 19%; z-index: 4; }
+    .el-rug      { width: 88%; left: 6%;   bottom: 4%;  z-index: 3; }
+    .el-rug img  { filter: drop-shadow(0 6px 10px rgba(74, 36, 22, 0.18)); }
+
+    .el-cushions { width: 19.5%; right: 16%; bottom: 23%; z-index: 4; }
+    .el-girl     { width: 20.5%; left: 39.5%; bottom: 22%; z-index: 5; cursor: pointer; }
+    .el-girl:active { transform: scale(0.96); }
+    .el-shahi    { width: 14.5%; left: 25%; bottom: 37%; z-index: 5; }
+    .el-mabkhara { width: 10%; left: 9%;   bottom: 20%; z-index: 6; }
+    .el-cat      { width: 12%; right: 10%; bottom: 13%; z-index: 6; }
+
+    /* Dynamic food/gifts placed neatly ON the rug */
+    .gifts-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+    }
+    .gift-token {
+      position: absolute;
+      width: 11.5%;
+      cursor: pointer;
+      pointer-events: auto;
+      transform: translate(-50%, 50%);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.35s ease;
+    }
+    .gift-token:hover, .gift-token:active {
+      transform: translate(-50%, 42%) scale(1.14);
+      z-index: 20;
+    }
+    .gift-token img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 3px 5px rgba(74, 36, 22, 0.22));
+    }
+    .gift-badge {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(74, 36, 22, 0.88);
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+    @keyframes popIn {
+      from { transform: translate(-50%, 70%) scale(0.4); opacity: 0; }
+      to { transform: translate(-50%, 50%) scale(1); opacity: 1; }
+    }
+
+    /* Info Panel below scene */
+    .info-panel {
+      padding: 16px 18px 86px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tent-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--brown);
+    }
+    .edit-icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--brown-soft);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .gift-count {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--terra);
+      margin: 0;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--brown-soft);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .primary-cta {
+      margin-top: 6px;
+      width: 100%;
+      border: none;
+      background: var(--brown);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 14px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(74, 36, 22, 0.24);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .primary-cta:hover { background: var(--brown-hover); }
+    .primary-cta:active { transform: scale(0.98); }
+
+    /* Outfit quick strip */
+    .quick-strip {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .outfit-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brown-soft);
+      transition: all 0.15s ease;
+    }
+    .outfit-chip img { width: 42px; height: 42px; object-fit: contain; }
+    .outfit-chip.selected {
+      border-color: var(--brown);
+      background: #F6ECDC;
+      color: var(--brown);
+    }
+
+    /* Gifts List View */
+    .gifts-page {
+      padding: 16px 16px 90px;
+      flex: 1;
+    }
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .page-heading h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .gift-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gift-card:active { transform: scale(0.97); }
+    .gift-card img { width: 68px; height: 68px; object-fit: contain; margin: 0 auto 6px; display: block; }
+    .gift-card-title { font-weight: 800; font-size: 13px; color: var(--brown); margin: 0; }
+    .gift-card-sender { font-size: 11px; color: var(--terra); font-weight: 700; margin: 2px 0 4px; }
+    .gift-card-msg {
+      font-size: 11px;
+      color: var(--brown-soft);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 251, 244, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 14px 12px;
+      gap: 10px;
+      z-index: 35;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--brown-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .nav-btn.active {
+      background: var(--card-soft);
+      color: var(--brown);
+      font-weight: 800;
+    }
+
+    /* Drawer / Modal Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 22, 13, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .overlay.open { display: flex; }
+    .overlay.center { align-items: center; padding: 16px; }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      background: var(--card);
+      border-radius: 26px 26px 0 0;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      box-shadow: 0 -10px 40px rgba(45, 22, 13, 0.25);
+      animation: slideUp 0.26s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-head h3 { margin: 0; font-size: 20px; font-weight: 800; }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--brown);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Pedestal Preview inside Drawer */
+    .preview-stage {
+      background: radial-gradient(circle at 50% 60%, #F5E7CE 0%, #E7CDA6 100%);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .preview-main {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(74, 36, 22, 0.2));
+    }
+    .preview-extra {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(74, 36, 22, 0.18));
+    }
+    .preview-label {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(255, 251, 244, 0.92);
+      color: var(--brown);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brown);
+      margin: 4px 0 0;
+    }
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card-soft);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .cat-tab {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brown-soft);
+      padding: 7px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .cat-tab.active {
+      background: #fff;
+      color: var(--brown);
+      box-shadow: 0 2px 6px rgba(74, 36, 22, 0.08);
+    }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .picker-item {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brown);
+    }
+    .picker-item img { width: 58px; height: 58px; object-fit: contain; }
+    .picker-item.selected {
+      border-color: var(--brown);
+      background: #F6ECDC;
+      box-shadow: 0 0 0 2px rgba(74, 36, 22, 0.14);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--brown);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--brown);
+      color: #fff;
+      border-color: var(--brown);
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--brown);
+      outline: none;
+    }
+    .field-input:focus, .field-textarea:focus { border-color: var(--brown); }
+    .field-textarea { min-height: 76px; resize: vertical; }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .toggle-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brown);
+      cursor: pointer;
+    }
+    .toggle-btn img { width: 32px; height: 32px; object-fit: contain; }
+    .toggle-btn.on {
+      border-color: var(--terra);
+      background: #FDF1EE;
+    }
+
+    .drawer-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .secondary-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--brown);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .drawer-footer .primary-cta { margin-top: 0; flex: 1; font-size: 15px; padding: 12px 16px; }
+
+    /* Dialog Card */
+    .dialog {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: popModal 0.22s ease;
+    }
+    @keyframes popModal {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .dialog img { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 8px; display: block; }
+    .dialog h3 { margin: 4px 0 6px; font-size: 20px; font-weight: 800; }
+    .dialog p { margin: 0 0 12px; font-size: 14px; color: var(--brown-soft); line-height: 1.6; }
+    .dialog-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+    .danger-btn {
+      border: 1px solid #E5B9B2;
+      background: #FDF1EE;
+      color: #A84534;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--brown);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(74, 36, 22, 0.26);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+
+    /* Subtle Cozy Living Animations */
+    @keyframes tentSway {
+      0%, 100% { transform: rotate(0deg) skewX(0deg); }
+      50%      { transform: rotate(0.7deg) skewX(-0.8deg); }
+    }
+    @keyframes palmSway {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(2.4deg); }
+    }
+    @keyframes breatheGirl {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.016, 1.034) translateY(-1.5px); }
+    }
+    @keyframes breatheCamel {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.022, 1.036) translateY(-1px); }
+    }
+    @keyframes breatheSheep {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.035, 0.985) translateY(0.5px); }
+    }
+    @keyframes breatheCat {
+      0%, 100% { transform: scale(1, 1); }
+      50%      { transform: scale(1.03, 1.055); }
+    }
+    @keyframes incensePulse {
+      0%, 100% { transform: translateY(0); filter: drop-shadow(0 5px 8px rgba(74, 36, 22, 0.14)); }
+      50%      { transform: translateY(-2px); filter: drop-shadow(0 8px 14px rgba(200, 143, 54, 0.34)); }
+    }
+    @keyframes turntableSpin {
+      0%   { transform: perspective(500px) rotateY(-18deg) translateY(0px); }
+      50%  { transform: perspective(500px) rotateY(18deg) translateY(-6px); }
+      100% { transform: perspective(500px) rotateY(-18deg) translateY(0px); }
+    }
+    @keyframes pickPop {
+      0%   { transform: perspective(500px) scale(0.72) rotateY(-38deg); opacity: 0.4; }
+      100% { transform: perspective(500px) scale(1) rotateY(0deg); opacity: 1; }
+    }
+
+    .el-tent     { transform-origin: bottom center; animation: tentSway 5.5s ease-in-out infinite; }
+    .el-palm     { transform-origin: bottom center; animation: palmSway 4.6s ease-in-out infinite; }
+    .el-girl     { transform-origin: bottom center; animation: breatheGirl 3.4s ease-in-out infinite; }
+    .el-camel    { transform-origin: bottom center; animation: breatheCamel 4.1s ease-in-out infinite; }
+    .el-sheep    { transform-origin: bottom center; animation: breatheSheep 2.9s ease-in-out infinite; }
+    .el-cat      { transform-origin: bottom center; animation: breatheCat 3.8s ease-in-out infinite; }
+    .el-mabkhara { transform-origin: bottom center; animation: incensePulse 3.2s ease-in-out infinite; }
+
+    .preview-main {
+      animation: turntableSpin 3.8s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+    .preview-main.just-picked {
+      animation: pickPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), turntableSpin 3.8s ease-in-out 0.36s infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .el-tent, .el-palm, .el-girl, .el-camel, .el-sheep, .el-cat, .el-mabkhara, .preview-main {
+        animation: none !important;
+      }
+    }
+
+
+    /* Dynamic Expanding Rug Extension for 13 to 200+ gifts */
+    .rug-extension {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(244, 232, 214, 0.12) 0px,
+          rgba(244, 232, 214, 0.12) 6px,
+          transparent 6px,
+          transparent 24px
+        ),
+        linear-gradient(180deg, #B94836 0%, #A63C2C 100%);
+      border-left: 8px solid #2F615F;
+      border-right: 8px solid #2F615F;
+      border-bottom: 6px dashed #EAD3B2;
+      margin: 0 10px 0;
+      padding: 12px 10px 16px;
+      border-radius: 0 0 18px 18px;
+      box-shadow: inset 0 6px 14px rgba(45, 22, 13, 0.18), 0 8px 18px rgba(74, 36, 22, 0.12);
+      transition: all 0.3s ease;
+    }
+    .rug-ext-label {
+      text-align: center;
+      color: #FFF4E2;
+      font-size: 11px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      opacity: 0.94;
+    }
+    .rug-ext-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px 6px;
+      justify-items: center;
+    }
+    .rug-ext-item {
+      position: relative;
+      width: 100%;
+      max-width: 66px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.18s ease;
+    }
+    .rug-ext-item:hover, .rug-ext-item:active { transform: scale(1.12); }
+    .rug-ext-item img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+    }
+    .rug-ext-item .gift-badge {
+      position: static;
+      transform: none;
+      margin-top: 2px;
+      background: rgba(74, 36, 22, 0.9);
+      font-size: 8.5px;
+      max-width: 62px;
+    }
+
+
+    /* Ramadan Countdown & Locked Message */
+    .countdown-box {
+      background: #F6ECDC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.5;
+      margin: 0;
+    }
+    .countdown-nums {
+      color: var(--terra);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .locked-msg-box {
+      background: #F6ECDC;
+      border: 1px dashed #C88F36;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brown-soft);
+      line-height: 1.6;
+      margin: 4px 0 12px;
+    }
+    .locked-pill {
+      display: inline-block;
+      background: #FDF1EE;
+      color: var(--terra);
+      border: 1px solid #E5B9B2;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+
+    /* Clear backdrop for live scene editing */
+    #decorOverlay {
+      background: rgba(45, 22, 13, 0.14);
+      backdrop-filter: none;
+    }
+    #decorOverlay .sheet {
+      max-height: 52vh;
+      border-top: 2px solid var(--border);
+    }
+    .layout-chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .layout-chip {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--brown);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .layout-chip img { width: 20px; height: 20px; object-fit: contain; }
+    .layout-chip.active {
+      border-color: var(--brown);
+      background: var(--brown);
+      color: #fff;
+    }
+    .slider-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--brown);
+      cursor: pointer;
+    }
+    .slider-val {
+      text-align: left;
+      font-size: 11px;
+      color: var(--terra);
+      font-weight: 800;
+      direction: ltr;
+    }
+    .editing-outline {
+      outline: 2px dashed var(--terra);
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
+
+    
+    .gift-card-locked {
+      background: #FAF2E6;
+      border: 1px dashed #DFCBB0;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
+      color: #8C6D4F;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .share-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FAF3E8;
+      border: 1.5px solid #E8D5BC;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-top: 6px;
+    }
+    .share-code-label {
+      font-size: 13px;
+      color: var(--brown-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .share-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #4A2E1B;
+      background: #FFFFFF;
+      border: 1px solid #DFCBB0;
+      padding: 3px 10px;
+      border-radius: 8px;
+      direction: ltr;
+    }
+    .share-mini-btn {
+      background: #4A2E1B;
+      color: #FFFDF8;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .guest-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #F4EFE6;
+      color: #6B533E;
+      border: 1px solid #E3D6C3;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 2px auto 6px;
+    }
+    .owner-claim-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #FFF6E0;
+      color: #7A4B16;
+      border: 1px solid #E5C17B;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 2px auto 6px;
+    }
+    .code-input {
+      width: 100%;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      direction: ltr;
+      padding: 12px;
+      border: 2px solid #DFCBB0;
+      border-radius: 12px;
+      background: #FFFDF9;
+      color: #3D2415;
+    }
+
+    
+    .guest-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 2px auto 6px;
+    }
+    .owner-unlock-link {
+      background: transparent;
+      border: 1px solid #DFCBB0;
+      color: #6B4C33;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pin-field {
+      width: 100%;
+      margin-top: 8px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 8px;
+      direction: ltr;
+      padding: 10px;
+      border: 2px solid #DFCBB0;
+      border-radius: 12px;
+      background: #FFFDF9;
+      color: #3D2415;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>خيمة النجع</span>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="btnToggleScene" type="button">تزيين النجع</button>
+        <button class="pill-btn" id="btnHow" type="button">كيف؟</button>
+      </div>
+    </header>
+
+    <!-- Main Tent View -->
+    <main class="view active" id="viewHome">
+      <section class="scene-wrap" aria-label="مشهد خيمة النجع الليبي">
+        <div class="dune dune-1"></div>
+        <div class="dune dune-2"></div>
+        <div class="crescent"></div>
+
+        <!-- Back layers -->
+        <div class="layer el-palm" id="scenePalm"><img data-asset="palm" alt="النخلة" /></div>
+        <div class="layer el-tent" id="sceneTent"><img data-asset="tent" alt="خيمة النجع" /></div>
+        <div class="layer el-pots" id="scenePots"><img data-asset="pots" alt="الفوانيس والجرار" /></div>
+
+        <!-- Optional Najaa animals/items -->
+        <div class="layer el-camel" id="sceneCamel"><img data-asset="camel" alt="الجمل" /></div>
+        <div class="layer el-hay" id="sceneHay"><img data-asset="hay" alt="تبن القمح" /></div>
+        <div class="layer el-sheep" id="sceneSheep"><img data-asset="sheep" alt="الخروف الصغير" /></div>
+
+        <!-- Spacious Rug -->
+        <div class="layer el-rug" id="sceneRug"><img data-asset="rug" alt="الفرشة والطاولة" /></div>
+
+        <!-- Cozy Rug Elements -->
+        <div class="layer el-cushions" id="sceneCushions"><img data-asset="cushions" alt="مراكي المجلس" /></div>
+        <div class="layer el-shahi" id="sceneShahi"><img data-asset="shahi" alt="عالة الشاهي" /></div>
+        <div class="layer el-mabkhara" id="sceneMabkhara"><img data-asset="mabkhara" alt="المبخرة" /></div>
+        <div class="layer el-cat" id="sceneCat"><img data-asset="cat" alt="القطة النائمة" /></div>
+
+        <!-- Character -->
+        <div class="layer el-girl" id="btnChangeOutfitQuick" title="اضغطي لتغيير اللبس">
+          <img id="sceneGirlImg" alt="الشخصية الليبية" />
+        </div>
+
+        <!-- Dynamic Gifts placed ON the rug -->
+        <div class="gifts-layer" id="giftsOnRug"></div>
+      </section>
+
+      <!-- Auto-expanding rug extension when gifts > 12 (scales easily to 200+ gifts!) -->
+      <section class="rug-extension hidden" id="rugExtension">
+        <p class="rug-ext-label" id="rugExtLabel">توسّعت الفرشة لاستقبال كل الهدايا</p>
+        <div class="rug-ext-grid" id="rugExtGrid"></div>
+      </section>
+
+      <section class="info-panel">
+        <div class="title-row">
+          <h1 class="tent-title" id="tentTitle">خيمة سارة</h1>
+          <button class="edit-icon-btn" id="btnEditName" type="button" title="تغيير الاسم">✎</button>
+        </div>
+        <div id="guestModeBadge" class="guest-row hidden">
+          <span class="guest-badge" style="margin:0;">وضع الزائر • إرسال هدايا فقط 🎁</span>
+          <button id="btnUnlockOwner" class="owner-unlock-link" type="button">🔑 أنا صاحبة الخيمة</button>
+        </div>
+        <button id="btnClaimOwner" class="owner-claim-btn hidden" type="button">🔒 اقفل التعديل باسمي (صاحبة الخيمة)</button>
+        <p class="gift-count" id="giftCountText">0 هدية في الخيمة</p>
+        <p class="countdown-box" id="ramadanCountdown">جاري حساب وقت أول أذان مغرب في رمضان...</p>
+
+        <button class="primary-cta" id="btnSaveTentChanges" type="button">💾 حفظ تعديلات خيمتي</button>
+        <button class="primary-cta hidden" id="btnOpenGiftDrawer" type="button">حط هديتك في الخيمة</button>
+
+        <div class="share-code-bar">
+          <div class="share-code-label">
+            <span>كود الخيمة:</span>
+            <span class="share-code-pill" id="tentCodeLabel">SARA</span>
+          </div>
+          <button class="share-mini-btn" id="btnCopyCode" type="button">📋 نسخ الكود</button>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button class="secondary-btn" id="btnShareTent" type="button" style="flex:1; font-size:12px; padding:9px 4px;">🔗 الرابط</button>
+          <button class="secondary-btn" id="btnJoinByCode" type="button" style="flex:1; font-size:12px; padding:9px 4px;">🔑 دخول بكود</button>
+          <button class="secondary-btn" id="btnNewTent" type="button" style="flex:1; font-size:12px; padding:9px 4px;">✨ خيمة جديدة</button>
+        </div>
+
+        <div class="quick-strip" id="quickOutfitStrip"></div>
+      </section>
+    </main>
+
+    <!-- Gifts Gallery View -->
+    <main class="view" id="viewGifts">
+      <section class="gifts-page">
+        <div class="page-heading">
+          <h2>الهدايا والرسائل</h2>
+          <button class="pill-btn" id="btnAddFromList" type="button">+ ضيف هدية</button>
+        </div>
+        <div class="gifts-grid" id="giftsGrid"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="navHome" type="button">⛺ خيمتي</button>
+      <button class="nav-btn" id="navGifts" type="button">🎁 الهدايا</button>
+    </nav>
+  </div>
+
+  <!-- Gift Builder Drawer (3 steps like كرتون تمر) -->
+  <div class="overlay" id="giftDrawerOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="sheet-head">
+        <h3 id="drawerTitle">جهز هديتك</h3>
+        <button class="close-btn" id="btnCloseGiftDrawer" type="button">إغلاق</button>
+      </div>
+
+      <!-- Live preview pedestal -->
+      <div class="preview-stage">
+        <img class="preview-main" id="previewMainImg" alt="معاينة الهدية" />
+        <img class="preview-extra hidden" id="previewExtraImg" alt="إضافة" />
+        <span class="preview-label" id="previewLabel">حافظة غريبة</span>
+      </div>
+
+      <!-- Step 1: Gift Item -->
+      <div id="step1Box">
+        <div class="cat-tabs">
+          <button class="cat-tab active" data-cat="sweets" type="button">حوافظ الحلويات</button>
+          <button class="cat-tab" data-cat="dishes" type="button">أكلات النجع</button>
+        </div>
+        <div class="picker-grid" id="giftPickerGrid" style="margin-top:10px;"></div>
+
+        <p class="step-label" style="margin-top:12px;">مع الهدية (اختياري)</p>
+        <div class="chip-wrap" id="extraChips" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Step 2: Message & Sender -->
+      <div id="step2Box" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <p class="step-label">رسالتك داخل الهدية</p>
+        <div class="chip-wrap" id="presetMsgs"></div>
+        <textarea class="field-textarea" id="msgInput" placeholder="اكتب رسالتك الحلوة هنا..."></textarea>
+        <p class="step-label">اسمك</p>
+        <input class="field-input" id="senderInput" type="text" placeholder="مثال: فاطمة" maxlength="24" />
+      </div>
+
+      <div class="drawer-footer">
+        <button class="secondary-btn hidden" id="btnPrevStep" type="button">رجوع</button>
+        <button class="primary-cta" id="btnNextStep" type="button">التالي: رسالتك</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene Decoration Drawer -->
+  <div class="overlay" id="decorOverlay">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h3>تزيين النجع</h3>
+        <button class="close-btn" id="btnCloseDecor" type="button">إغلاق</button>
+      </div>
+      <div class="cat-tabs">
+        <button class="cat-tab active" data-dtab="toggle" type="button">إظهار / إخفاء</button>
+        <button class="cat-tab" data-dtab="layout" type="button">ترتيب وحجم</button>
+      </div>
+
+      <div id="decorTogglePane">
+        <div class="toggle-grid" id="decorToggleGrid"></div>
+      </div>
+
+      <div id="decorLayoutPane" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="layout-chip-row" id="layoutChipRow"></div>
+        <div class="slider-card">
+          <div class="slider-row">
+            <span>الحجم</span>
+            <input type="range" id="slWidth" min="6" max="100" step="0.5" />
+            <span class="slider-val" id="valWidth">20%</span>
+          </div>
+          <div class="slider-row">
+            <span>يسار ↔ يمين</span>
+            <input type="range" id="slLeft" min="-5" max="88" step="0.5" />
+            <span class="slider-val" id="valLeft">10%</span>
+          </div>
+          <div class="slider-row">
+            <span>تحت ↕ فوق</span>
+            <input type="range" id="slBottom" min="0" max="72" step="0.5" />
+            <span class="slider-val" id="valBottom">20%</span>
+          </div>
+          <div class="slider-row">
+            <span>الطبقة</span>
+            <input type="range" id="slZ" min="1" max="10" step="1" />
+            <span class="slider-val" id="valZ">3</span>
+          </div>
+        </div>
+        <button class="secondary-btn" id="btnResetLayout" type="button" style="width:100%; padding:9px;">رجّع الترتيب الافتراضي</button>
+      </div>
+
+      <button class="primary-cta" id="btnDoneDecor" type="button" style="margin-top:2px; padding:11px;">حفظ وتم</button>
+    </div>
+  </div>
+
+  <!-- Read Gift Modal -->
+  <div class="overlay center" id="readGiftOverlay">
+    <div class="dialog">
+      <img id="readGiftImg" alt="الهدية" />
+      <h3 id="readGiftTitle">هدية</h3>
+      <p style="color:var(--terra); font-weight:800; margin-bottom:6px;" id="readGiftSender"></p>
+      <p id="readGiftMsg"></p>
+      <div class="dialog-actions">
+        <button class="danger-btn" id="btnDeleteGift" type="button">حذف</button>
+        <button class="primary-cta" id="btnCloseReadGift" type="button" style="margin-top:0; padding:10px 24px; width:auto;">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Tent Name Modal -->
+  <div class="overlay center" id="nameOverlay">
+    <div class="dialog">
+      <h3>اسم الخيمة</h3>
+      <p>اكتبي اسمك أو اسم صاحبة الخيمة</p>
+      <input class="field-input" id="tentNameInput" type="text" maxlength="24" style="text-align:center;" />
+      <div id="newTentPinWrap" class="hidden" style="margin-top:10px;">
+        <label for="newTentPinInput" style="display:block; font-size:12px; color:var(--brown-soft); font-weight:700;">رمز سري خاص بيك (4 أرقام) لتعديل خيمتك من أي جهاز:</label>
+        <input class="pin-field" id="newTentPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="1234" autocomplete="new-password" />
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary-btn" id="btnCancelName" type="button">إلغاء</button>
+        <button class="primary-cta" id="btnSaveName" type="button" style="margin-top:0; padding:10px 24px; width:auto;">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How it works Modal -->
+  <div class="overlay center" id="howOverlay">
+    <div class="dialog">
+      <h3>كيف تشتغل خيمة النجع؟</h3>
+      <p>
+        1. اختاري لبس البنت الليبي (غربي، وسطى، شرقي، جنوبي) من الأزرار تحت.<br/>
+        2. اضغطي <strong>حط هديتك في الخيمة</strong>، اختاري حافظة حلويات أو أكلة ليبية واكتبي رسالتك.<br/>
+        3. اسم المرسل يظهر فوق الفرشة لكن الرسالة تبقى مخفية 🔒 وتنفتح مع أول أذان مغرب في رمضان.
+      </p>
+      <button class="primary-cta" id="btnCloseHow" type="button">تمام، فهمت</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ASSETS = {
+      "asida": "./asida.png",
+      "burek": "./burek.png",
+      "camel": "./camel.png",
+      "cat": "./cat.png",
+      "cushions": "./cushions.png",
+      "dates": "./dates.png",
+      "gharbawi": "./gharbawi.png",
+      "ghriba": "./ghriba.png",
+      "grinat": "./grinat.png",
+      "hay": "./hay.png",
+      "janoubi": "./janoubi.png",
+      "kaak": "./kaak.png",
+      "mabkhara": "./mabkhara.png",
+      "maqrood": "./maqrood.png",
+      "mbatten": "./mbatten.png",
+      "osban": "./osban.png",
+      "palm": "./palm.png",
+      "pots": "./pots.png",
+      "rug": "./rug.png",
+      "sfenz": "./sfenz.png",
+      "shahi": "./shahi.png",
+      "sharqawi": "./sharqawi.png",
+      "sheep": "./sheep.png",
+      "shorba": "./shorba.png",
+      "tent": "./tent.png",
+      "wosta": "./wosta.png"
+    };
+
+    const OUTFITS = [
+      { id: "janoubi",  label: "جنوبي" },
+      { id: "sharqawi", label: "شرقي" },
+      { id: "wosta",    label: "وسطى" },
+      { id: "gharbawi", label: "غربي" },
+    ];
+
+    const GIFT_CATALOG = [
+      { id: "ghriba",  name: "حافظة غريبة",    cat: "sweets" },
+      { id: "kaak",    name: "حافظة كعك",      cat: "sweets" },
+      { id: "maqrood", name: "حافظة مقروض",    cat: "sweets" },
+      { id: "grinat",  name: "قرينات سكر",     cat: "sweets" },
+      { id: "dates",   name: "قفة تمر",        cat: "dishes" },
+      { id: "asida",   name: "عصيدة ليبية",    cat: "dishes" },
+      { id: "shorba",  name: "شربة ليبية",     cat: "dishes" },
+      { id: "osban",   name: "طاجين عصبان",    cat: "dishes" },
+      { id: "sfenz",   name: "سفنز",           cat: "dishes" },
+      { id: "burek",   name: "بوريك",          cat: "dishes" },
+      { id: "mbatten", name: "مبطن",           cat: "dishes" },
+    ];
+
+    const EXTRAS = [
+      { id: "",         label: "بدون" },
+      { id: "shahi",    label: "عالة شاهي" },
+      { id: "mabkhara", label: "مبخرة" },
+      { id: "dates",    label: "قفة تمر" },
+    ];
+
+    const DECOR_ITEMS = [
+      { id: "tent",     label: "خيمة النجع",    elId: "sceneTent" },
+      { id: "palm",     label: "النخلة",        elId: "scenePalm" },
+      { id: "pots",     label: "الجرار والفوانيس", elId: "scenePots" },
+      { id: "rug",      label: "الفرشة والطاولة", elId: "sceneRug" },
+      { id: "shahi",    label: "عالة الشاهي",   elId: "sceneShahi" },
+      { id: "mabkhara", label: "المبخرة",       elId: "sceneMabkhara" },
+      { id: "cushions", label: "مراكي المجلس",  elId: "sceneCushions" },
+      { id: "cat",      label: "القطة النائمة", elId: "sceneCat" },
+      { id: "camel",    label: "الجمل",         elId: "sceneCamel" },
+      { id: "hay",      label: "تبن القمح",     elId: "sceneHay" },
+      { id: "sheep",    label: "الخروف الصغير", elId: "sceneSheep" },
+    ];
+
+    const LAYOUT_ITEMS = [
+      { id: "tent",     label: "الخيمة",   elId: "sceneTent",     asset: "tent" },
+      { id: "palm",     label: "النخلة",   elId: "scenePalm",     asset: "palm" },
+      { id: "pots",     label: "الجرار",   elId: "scenePots",     asset: "pots" },
+      { id: "rug",      label: "الفرشة",   elId: "sceneRug",      asset: "rug" },
+      { id: "girl",     label: "البنت",    elId: "btnChangeOutfitQuick", asset: "janoubi" },
+      { id: "shahi",    label: "الشاهي",   elId: "sceneShahi",    asset: "shahi" },
+      { id: "mabkhara", label: "المبخرة",  elId: "sceneMabkhara", asset: "mabkhara" },
+      { id: "cushions", label: "المجلس",   elId: "sceneCushions", asset: "cushions" },
+      { id: "cat",      label: "القطة",    elId: "sceneCat",      asset: "cat" },
+      { id: "camel",    label: "الجمل",    elId: "sceneCamel",    asset: "camel" },
+      { id: "hay",      label: "التبن",    elId: "sceneHay",      asset: "hay" },
+      { id: "sheep",    label: "الخروف",   elId: "sceneSheep",    asset: "sheep" },
+    ];
+
+    const DEFAULT_LAYOUT = {
+      palm:     { w: 27,   l: 2,    b: 42, z: 1 },
+      tent:     { w: 46,   l: 42,   b: 42, z: 1 },
+      pots:     { w: 23,   l: 2,    b: 38, z: 2 },
+      camel:    { w: 19,   l: 80,   b: 40, z: 2 },
+      hay:      { w: 14,   l: 85,   b: 29, z: 3 },
+      sheep:    { w: 11.5, l: 86.5, b: 19, z: 4 },
+      rug:      { w: 88,   l: 6,    b: 4,  z: 3 },
+      cushions: { w: 19.5, l: 64.5, b: 23, z: 4 },
+      girl:     { w: 20.5, l: 39.5, b: 22, z: 5 },
+      shahi:    { w: 14.5, l: 25,   b: 37, z: 5 },
+      mabkhara: { w: 10,   l: 9,    b: 20, z: 6 },
+      cat:      { w: 12,   l: 78,   b: 13, z: 6 },
+    };
+
+    // Pre-calculated neat non-overlapping slots ON the rug beside & in front of the girl
+    const RUG_SLOTS = [
+      { left: 21, bottom: 14 },
+      { left: 32, bottom: 12 },
+      { left: 43, bottom: 11 },
+      { left: 54, bottom: 11 },
+      { left: 65, bottom: 12 },
+      { left: 76, bottom: 14 },
+      { left: 28, bottom: 6.5 },
+      { left: 42, bottom: 5.5 },
+      { left: 56, bottom: 5.5 },
+      { left: 70, bottom: 6.5 },
+      { left: 16, bottom: 9 },
+      { left: 83, bottom: 9 },
+    ];
+
+    const PRESET_MESSAGES = [
+      "رمضان كريم، كل عام وانتي بخير",
+      "مبارك عليكم الشهر الفضيل",
+      "منورة الخيمة يا غالية ✨",
+      "صحة فطوركم وبالصحة والهناء",
+    ];
+
+    const DEFAULT_STATE = {
+      tentName: "خيمة سارة",
+      outfit: "janoubi",
+      decor: { tent: true, palm: true, pots: true, rug: true, shahi: true, mabkhara: true, cushions: true, cat: true, camel: true, hay: true, sheep: true },
+      layout: JSON.parse(JSON.stringify(DEFAULT_LAYOUT)),
+      gifts: [
+        { id: "g1", itemId: "dates",   extraId: "", sender: "ماما",   message: "رمضان كريم يا بنتي، ربي يحفظك" },
+        { id: "g2", itemId: "asida",   extraId: "", sender: "أمينة",  message: "منورة الخيمة، صحة فطوركم" },
+        { id: "g3", itemId: "shorba",  extraId: "", sender: "مريم",   message: "كل عام وانتي بألف خير" },
+        { id: "g4", itemId: "osban",   extraId: "", sender: "هاجر",   message: "عصبان ساخن لعيونك!" },
+        { id: "g5", itemId: "sfenz",   extraId: "", sender: "نور",    message: "سفنز مع عالة الشاهي" },
+        { id: "g6", itemId: "ghriba",  extraId: "", sender: "شهد",    message: "حافظة غريبة للجلسة الحلوة" },
+        { id: "g7", itemId: "grinat",  extraId: "", sender: "رهف",    message: "مبارك عليكم الشهر الفضيل" },
+      ],
+    };
+
+
+    // Ramadan 1448 AH — Expected 1st Maghrib in Libya (Tripoli: 8 Feb 2027, 6:47 PM UTC+2)
+    const UNLOCK_AT = new Date("2027-02-08T18:47:00+02:00").getTime();
+
+    function getRemainingParts() {
+      const diff = UNLOCK_AT - Date.now();
+      if (diff <= 0) return { unlocked: true, d: 0, h: 0, m: 0, s: 0 };
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      return { unlocked: false, d, h, m, s };
+    }
+
+    function isMessagesUnlocked() {
+      return Date.now() >= UNLOCK_AT;
+    }
+
+    function updateCountdownUI() {
+      const el = document.getElementById("ramadanCountdown");
+      if (!el) return;
+      const r = getRemainingParts();
+      if (r.unlocked) {
+        el.innerHTML = "🎉 رمضان كريم! انفتحت كل الرسائل، اضغطي على أي هدية لقراءتها";
+      } else {
+        el.innerHTML = `باقي <span class="countdown-nums">${r.d} يوم و ${r.h} ساعة و ${r.m} دقيقة و ${r.s} ثانية</span><br/>وتنفتح الرسائل مع أول أذان مغرب في رمضان (إسم المرسل ظاهر فقط 🔒)`;
+      }
+    }
+
+    window.isTentOwner = false;
+    const STORAGE_KEY = "libyan_tent_v1";
+    let state = loadState();
+
+    // Drawer transient state
+    let drawerStep = 1;
+    let selectedCat = "sweets";
+    let selectedItem = "ghriba";
+    let selectedExtra = "";
+    let activeReadId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.gifts)) {
+            return {
+              ...DEFAULT_STATE,
+              ...parsed,
+              decor: { ...DEFAULT_STATE.decor, ...(parsed.decor || {}) },
+              layout: { ...JSON.parse(JSON.stringify(DEFAULT_LAYOUT)), ...(parsed.layout || {}) },
+            };
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(showToast._tm);
+      showToast._tm = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function getGiftMeta(id) {
+      return GIFT_CATALOG.find(g => g.id === id) || GIFT_CATALOG[0];
+    }
+
+    function hydrateStaticAssets() {
+      document.querySelectorAll("img[data-asset]").forEach(img => {
+        const key = img.getAttribute("data-asset");
+        if (ASSETS[key]) img.src = ASSETS[key];
+      });
+    }
+
+    function renderAll() {
+      // Title & counter
+      document.getElementById("tentTitle").textContent = state.tentName;
+      const n = state.gifts.length;
+      document.getElementById("giftCountText").textContent =
+        n === 0 ? "ما زال ما فيش هدايا في الخيمة" :
+        n === 1 ? "هدية وحدة في الخيمة" :
+        n === 2 ? "هديتين في الخيمة" :
+        `${n} هدايا في الخيمة`;
+
+      // Girl outfit
+      document.getElementById("sceneGirlImg").src = ASSETS[state.outfit] || ASSETS.janoubi;
+
+      // Decor visibility
+      DECOR_ITEMS.forEach(item => {
+        const el = document.getElementById(item.elId);
+        if (el) el.classList.toggle("hidden", state.decor[item.id] === false);
+      });
+
+      // Apply custom size, position & layer order
+      LAYOUT_ITEMS.forEach(item => {
+        const el = document.getElementById(item.elId);
+        const cfg = (state.layout && state.layout[item.id]) || DEFAULT_LAYOUT[item.id];
+        if (el && cfg) {
+          el.style.width = cfg.w + "%";
+          el.style.left = cfg.l + "%";
+          el.style.right = "auto";
+          el.style.bottom = cfg.b + "%";
+          el.style.zIndex = String(cfg.z);
+        }
+      });
+
+      // Outfit chips strip
+      const strip = document.getElementById("quickOutfitStrip");
+      strip.innerHTML = "";
+      OUTFITS.forEach(o => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "outfit-chip" + (state.outfit === o.id ? " selected" : "");
+        btn.innerHTML = `<img src="${ASSETS[o.id]}" alt="${o.label}" /><span>${o.label}</span>`;
+        btn.addEventListener("click", () => {
+          if (!window.isTentOwner) { showToast("فقط صاحبة الخيمة تقدر تغيّر الشخصية 🔒"); return; }
+          state.outfit = o.id;
+          saveState();
+          renderAll();
+          showToast(`تم تغيير اللبس إلى ${o.label}`);
+        });
+        strip.appendChild(btn);
+      });
+
+      // Gifts ON the main scenic rug (first 12) + auto-expanding rug rows (13..200+)
+      const rugLayer = document.getElementById("giftsOnRug");
+      rugLayer.innerHTML = "";
+      const mainGifts = state.gifts.slice(0, RUG_SLOTS.length);
+      mainGifts.forEach((g, idx) => {
+        const slot = RUG_SLOTS[idx];
+        const meta = getGiftMeta(g.itemId);
+        const div = document.createElement("div");
+        div.className = "gift-token";
+        div.style.left = slot.left + "%";
+        div.style.bottom = slot.bottom + "%";
+        div.title = `${meta.name} من ${g.sender}`;
+        div.innerHTML = `
+          <img src="${ASSETS[g.itemId]}" alt="${meta.name}" />
+          <span class="gift-badge">${escapeHtml(g.sender)}</span>
+        `;
+        div.addEventListener("click", () => openReadGift(g.id));
+        rugLayer.appendChild(div);
+      });
+
+      const extraGifts = state.gifts.slice(RUG_SLOTS.length);
+      const extSec = document.getElementById("rugExtension");
+      const extGrid = document.getElementById("rugExtGrid");
+      const extLabel = document.getElementById("rugExtLabel");
+      if (extraGifts.length > 0) {
+        extSec.classList.remove("hidden");
+        extLabel.textContent = `توسّعت الفرشة (+${extraGifts.length} هدية إضافية فوق الفرشة)`;
+        extGrid.innerHTML = "";
+        extraGifts.forEach(g => {
+          const meta = getGiftMeta(g.itemId);
+          const item = document.createElement("div");
+          item.className = "rug-ext-item";
+          item.title = `${meta.name} من ${g.sender}`;
+          item.innerHTML = `
+            <img src="${ASSETS[g.itemId]}" alt="${meta.name}" loading="lazy" />
+            <span class="gift-badge">${escapeHtml(g.sender)}</span>
+          `;
+          item.addEventListener("click", () => openReadGift(g.id));
+          extGrid.appendChild(item);
+        });
+      } else {
+        extSec.classList.add("hidden");
+        extGrid.innerHTML = "";
+      }
+
+      // Gifts gallery view
+      const grid = document.getElementById("giftsGrid");
+      grid.innerHTML = "";
+      if (state.gifts.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px 12px; color:var(--brown-soft);">ما زال ما وصلت أي هدية، كوني أول وحدة تضيف هدية للخيمة!</div>`;
+      } else {
+        state.gifts.slice().reverse().forEach(g => {
+          const meta = getGiftMeta(g.itemId);
+          const card = document.createElement("div");
+          card.className = "gift-card";
+          card.innerHTML = `
+            <img src="${ASSETS[g.itemId]}" alt="${meta.name}" />
+            <p class="gift-card-title">${meta.name}</p>
+            <p class="gift-card-sender">من: ${escapeHtml(g.sender)}</p>
+            ${isMessagesUnlocked()
+              ? `<p class="gift-card-msg">${escapeHtml(g.message)}</p>`
+              : `<p class="gift-card-msg gift-card-locked">🔒 مخفية لين أول أذان مغرب</p>`}
+          `;
+          card.addEventListener("click", () => openReadGift(g.id));
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Drawer Logic
+    function openGiftDrawer() {
+      drawerStep = 1;
+      renderDrawer();
+      document.getElementById("giftDrawerOverlay").classList.add("open");
+    }
+
+    function closeGiftDrawer() {
+      document.getElementById("giftDrawerOverlay").classList.remove("open");
+    }
+
+    function renderDrawer() {
+      const meta = getGiftMeta(selectedItem);
+      document.getElementById("previewMainImg").src = ASSETS[selectedItem];
+      document.getElementById("previewLabel").textContent = meta.name;
+
+      const extraImg = document.getElementById("previewExtraImg");
+      if (selectedExtra && ASSETS[selectedExtra]) {
+        extraImg.src = ASSETS[selectedExtra];
+        extraImg.classList.remove("hidden");
+      } else {
+        extraImg.classList.add("hidden");
+      }
+
+      const step1 = document.getElementById("step1Box");
+      const step2 = document.getElementById("step2Box");
+      const btnPrev = document.getElementById("btnPrevStep");
+      const btnNext = document.getElementById("btnNextStep");
+
+      if (drawerStep === 1) {
+        step1.classList.remove("hidden");
+        step2.classList.add("hidden");
+        btnPrev.classList.add("hidden");
+        btnNext.textContent = "التالي: رسالتك";
+        document.getElementById("drawerTitle").textContent = "جهز هديتك";
+      } else {
+        step1.classList.add("hidden");
+        step2.classList.remove("hidden");
+        btnPrev.classList.remove("hidden");
+        btnNext.textContent = "حطها في الخيمة";
+        document.getElementById("drawerTitle").textContent = "رسالتك داخل الهدية";
+      }
+
+      // Tabs
+      document.querySelectorAll(".cat-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.cat === selectedCat);
+      });
+
+      // Items grid
+      const pGrid = document.getElementById("giftPickerGrid");
+      pGrid.innerHTML = "";
+      GIFT_CATALOG.filter(g => g.cat === selectedCat).forEach(g => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "picker-item" + (selectedItem === g.id ? " selected" : "");
+        btn.innerHTML = `<img src="${ASSETS[g.id]}" alt="${g.name}" /><span>${g.name}</span>`;
+        btn.addEventListener("click", () => {
+          selectedItem = g.id;
+          renderDrawer();
+          const pm = document.getElementById("previewMainImg");
+          pm.classList.remove("just-picked");
+          void pm.offsetWidth;
+          pm.classList.add("just-picked");
+        });
+        pGrid.appendChild(btn);
+      });
+
+      // Extra chips
+      const eWrap = document.getElementById("extraChips");
+      eWrap.innerHTML = "";
+      EXTRAS.forEach(ex => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (selectedExtra === ex.id ? " selected" : "");
+        b.textContent = ex.label;
+        b.addEventListener("click", () => {
+          selectedExtra = ex.id;
+          renderDrawer();
+        });
+        eWrap.appendChild(b);
+      });
+
+      // Preset messages
+      const pm = document.getElementById("presetMsgs");
+      pm.innerHTML = "";
+      PRESET_MESSAGES.forEach(txt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = txt;
+        b.addEventListener("click", () => {
+          document.getElementById("msgInput").value = txt;
+        });
+        pm.appendChild(b);
+      });
+    }
+
+    function submitGift() {
+      const sender = document.getElementById("senderInput").value.trim() || "صديقة";
+      const message = document.getElementById("msgInput").value.trim() || "رمضان كريم وكل عام وانتي بخير";
+      const newGift = {
+        id: "g_" + Date.now(),
+        itemId: selectedItem,
+        extraId: selectedExtra,
+        sender,
+        message,
+      };
+      state.gifts.push(newGift);
+      if (selectedExtra && state.decor[selectedExtra] !== undefined) {
+        state.decor[selectedExtra] = true;
+      }
+      saveState();
+      renderAll();
+      closeGiftDrawer();
+      switchView("home");
+      document.getElementById("msgInput").value = "";
+      document.getElementById("senderInput").value = "";
+      showToast(isMessagesUnlocked() ? `وصلت هديتك من ${sender} ✨` : `وصلت هديتك من ${sender} 🔒 (الرسالة مخفية حتى مغرب رمضان)`);
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
+      }
+    }
+
+    function openReadGift(id) {
+      const g = state.gifts.find(x => x.id === id);
+      if (!g) return;
+      activeReadId = id;
+      const meta = getGiftMeta(g.itemId);
+      document.getElementById("readGiftImg").src = ASSETS[g.itemId];
+      document.getElementById("readGiftTitle").textContent = meta.name;
+      document.getElementById("readGiftSender").textContent = `من: ${g.sender}`;
+      const msgEl = document.getElementById("readGiftMsg");
+      if (isMessagesUnlocked()) {
+        msgEl.className = "";
+        msgEl.textContent = g.message;
+      } else {
+        const r = getRemainingParts();
+        msgEl.className = "locked-msg-box";
+        msgEl.textContent = `🔒 الرسالة مخفية وتنفتح مع أول أذان مغرب في أول يوم رمضان (باقي ${r.d} يوم و ${r.h} ساعة و ${r.m} دقيقة)`;
+      }
+      const delBtn = document.getElementById("btnDeleteGift");
+      if (delBtn) delBtn.classList.toggle("hidden", !window.isTentOwner);
+      document.getElementById("readGiftOverlay").classList.add("open");
+    }
+
+    let decorTab = "toggle";
+    let selectedLayoutId = "tent";
+
+    function clearEditOutlines() {
+      document.querySelectorAll(".editing-outline").forEach(el => el.classList.remove("editing-outline"));
+    }
+
+    function applyOutlineToSelected() {
+      clearEditOutlines();
+      if (decorTab === "layout" && document.getElementById("decorOverlay").classList.contains("open")) {
+        const item = LAYOUT_ITEMS.find(x => x.id === selectedLayoutId);
+        const el = item && document.getElementById(item.elId);
+        if (el) el.classList.add("editing-outline");
+      }
+    }
+
+    function syncSliders() {
+      const cfg = (state.layout && state.layout[selectedLayoutId]) || DEFAULT_LAYOUT[selectedLayoutId];
+      document.getElementById("slWidth").value = cfg.w;
+      document.getElementById("slLeft").value = cfg.l;
+      document.getElementById("slBottom").value = cfg.b;
+      document.getElementById("slZ").value = cfg.z;
+      document.getElementById("valWidth").textContent = cfg.w + "%";
+      document.getElementById("valLeft").textContent = cfg.l + "%";
+      document.getElementById("valBottom").textContent = cfg.b + "%";
+      document.getElementById("valZ").textContent = cfg.z;
+    }
+
+    function renderDecorDrawer() {
+      document.querySelectorAll('[data-dtab]').forEach(t => {
+        t.classList.toggle("active", t.dataset.dtab === decorTab);
+      });
+      document.getElementById("decorTogglePane").classList.toggle("hidden", decorTab !== "toggle");
+      document.getElementById("decorLayoutPane").classList.toggle("hidden", decorTab !== "layout");
+
+      const grid = document.getElementById("decorToggleGrid");
+      grid.innerHTML = "";
+      DECOR_ITEMS.forEach(item => {
+        const isOn = state.decor[item.id] !== false;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "toggle-btn" + (isOn ? " on" : "");
+        b.innerHTML = `<img src="${ASSETS[item.id]}" alt="${item.label}" /><span>${item.label}</span>`;
+        b.addEventListener("click", () => {
+          state.decor[item.id] = !isOn;
+          saveState();
+          renderAll();
+          renderDecorDrawer();
+        });
+        grid.appendChild(b);
+      });
+
+      const chipRow = document.getElementById("layoutChipRow");
+      chipRow.innerHTML = "";
+      LAYOUT_ITEMS.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "layout-chip" + (selectedLayoutId === item.id ? " active" : "");
+        const imgKey = item.id === "girl" ? state.outfit : item.asset;
+        b.innerHTML = `<img src="${ASSETS[imgKey]}" alt="${item.label}" /><span>${item.label}</span>`;
+        b.addEventListener("click", () => {
+          selectedLayoutId = item.id;
+          renderDecorDrawer();
+        });
+        chipRow.appendChild(b);
+      });
+
+      syncSliders();
+      applyOutlineToSelected();
+    }
+
+    function switchView(which) {
+      document.getElementById("viewHome").classList.toggle("active", which === "home");
+      document.getElementById("viewGifts").classList.toggle("active", which === "gifts");
+      document.getElementById("navHome").classList.toggle("active", which === "home");
+      document.getElementById("navGifts").classList.toggle("active", which === "gifts");
+    }
+
+    // Event bindings
+    document.getElementById("btnOpenGiftDrawer").addEventListener("click", openGiftDrawer);
+    document.getElementById("btnAddFromList").addEventListener("click", openGiftDrawer);
+    document.getElementById("btnCloseGiftDrawer").addEventListener("click", closeGiftDrawer);
+    document.getElementById("btnPrevStep").addEventListener("click", () => { drawerStep = 1; renderDrawer(); });
+    document.getElementById("btnNextStep").addEventListener("click", () => {
+      if (drawerStep === 1) {
+        drawerStep = 2;
+        renderDrawer();
+      } else {
+        submitGift();
+      }
+    });
+
+    document.querySelectorAll(".cat-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        selectedCat = tab.dataset.cat;
+        const first = GIFT_CATALOG.find(g => g.cat === selectedCat);
+        if (first) selectedItem = first.id;
+        renderDrawer();
+      });
+    });
+
+    document.getElementById("btnToggleScene").addEventListener("click", () => {
+      if (!window.isTentOwner) { showToast("فقط صاحبة الخيمة تقدر تعدّل تزيين النجع 🔒"); return; }
+      renderDecorDrawer();
+      document.getElementById("decorOverlay").classList.add("open");
+    });
+    document.getElementById("btnCloseDecor").addEventListener("click", () => {
+      document.getElementById("decorOverlay").classList.remove("open");
+      clearEditOutlines();
+    });
+    document.getElementById("btnDoneDecor").addEventListener("click", () => {
+      document.getElementById("decorOverlay").classList.remove("open");
+      clearEditOutlines();
+      showToast("تم حفظ ترتيب وحجم النجع ✨");
+    });
+    document.querySelectorAll('[data-dtab]').forEach(tab => {
+      tab.addEventListener("click", () => {
+        decorTab = tab.dataset.dtab;
+        renderDecorDrawer();
+      });
+    });
+    [["slWidth", "w"], ["slLeft", "l"], ["slBottom", "b"], ["slZ", "z"]].forEach(([inputId, key]) => {
+      document.getElementById(inputId).addEventListener("input", e => {
+        if (!state.layout) state.layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+        if (!state.layout[selectedLayoutId]) state.layout[selectedLayoutId] = { ...DEFAULT_LAYOUT[selectedLayoutId] };
+        state.layout[selectedLayoutId][key] = key === "z" ? parseInt(e.target.value, 10) : parseFloat(e.target.value);
+        saveState();
+        renderAll();
+        syncSliders();
+        applyOutlineToSelected();
+      });
+    });
+    document.getElementById("btnResetLayout").addEventListener("click", () => {
+      state.layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+      saveState();
+      renderAll();
+      syncSliders();
+      applyOutlineToSelected();
+      showToast("رجّعنا الترتيب الافتراضي");
+    });
+
+    document.getElementById("btnHow").addEventListener("click", () => document.getElementById("howOverlay").classList.add("open"));
+    document.getElementById("btnCloseHow").addEventListener("click", () => document.getElementById("howOverlay").classList.remove("open"));
+
+    document.getElementById("btnCloseReadGift").addEventListener("click", () => document.getElementById("readGiftOverlay").classList.remove("open"));
+    document.getElementById("btnDeleteGift").addEventListener("click", () => {
+      if (!window.isTentOwner) { showToast("فقط صاحبة الخيمة تقدر تحذف الهدايا 🔒"); return; }
+      if (!activeReadId) return;
+      state.gifts = state.gifts.filter(g => g.id !== activeReadId);
+      saveState();
+      renderAll();
+      document.getElementById("readGiftOverlay").classList.remove("open");
+      showToast("تم حذف الهدية");
+    });
+
+    document.getElementById("btnEditName").addEventListener("click", () => {
+      if (!window.isTentOwner) { showToast("فقط صاحبة الخيمة تقدر تغيّر الاسم 🔒"); return; }
+      document.getElementById("nameOverlay").dataset.mode = "edit_name";
+      document.getElementById("tentNameInput").value = state.tentName;
+      document.getElementById("nameOverlay").classList.add("open");
+    });
+    document.getElementById("btnCancelName").addEventListener("click", () => document.getElementById("nameOverlay").classList.remove("open"));
+    document.getElementById("btnSaveName").addEventListener("click", () => {
+      const ov = document.getElementById("nameOverlay");
+      if (ov.dataset.mode === "new_tent") return;
+      if (!window.isTentOwner) { ov.classList.remove("open"); return; }
+      const val = document.getElementById("tentNameInput").value.trim();
+      if (val) {
+        state.tentName = val;
+        saveState();
+        renderAll();
+        showToast("تم تحديث اسم الخيمة");
+      }
+      ov.classList.remove("open");
+    });
+
+    document.getElementById("btnChangeOutfitQuick").addEventListener("click", () => {
+      if (!window.isTentOwner) return;
+      const idx = OUTFITS.findIndex(o => o.id === state.outfit);
+      const next = OUTFITS[(idx + 1) % OUTFITS.length];
+      state.outfit = next.id;
+      saveState();
+      renderAll();
+      showToast(`لبس جديد: ${next.label}`);
+    });
+
+    document.getElementById("navHome").addEventListener("click", () => switchView("home"));
+    document.getElementById("navGifts").addEventListener("click", () => switchView("gifts"));
+
+    // Close overlays when clicking backdrop
+    document.querySelectorAll(".overlay").forEach(ov => {
+      ov.addEventListener("click", e => {
+        if (e.target === ov) ov.classList.remove("open");
+      });
+    });
+
+    hydrateStaticAssets();
+    renderAll();
+    updateCountdownUI();
+    setInterval(updateCountdownUI, 1000);
+  </script>
+
+  <!-- Join Tent by Short Code Modal -->
+  <div class="overlay" id="joinCodeOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" style="max-width:360px;">
+      <div class="sheet-head">
+        <h3>ادخل خيمة بكود</h3>
+        <button class="close-btn" id="btnCloseJoinCode" type="button">إغلاق</button>
+      </div>
+      <p style="font-size:13px; color:var(--brown-soft); margin:0 0 10px; text-align:center;">اكتب كود الخيمة (مثال: <strong>Q7EX</strong>) باش تفتحها وتحط هديتك</p>
+      <input class="code-input" id="joinCodeInput" type="text" maxlength="16" placeholder="Q7EX" autocomplete="off" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="primary-cta" id="btnConfirmJoinCode" type="button" style="flex:1; margin:0;">افتح الخيمة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner PIN Modal (Claim or Unlock on any device) -->
+  <div class="overlay" id="ownerPinOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" style="max-width:360px;">
+      <div class="sheet-head">
+        <h3 id="ownerPinTitle">الرمز السري لصاحبة الخيمة</h3>
+        <button class="close-btn" id="btnCloseOwnerPin" type="button">إغلاق</button>
+      </div>
+      <p id="ownerPinDesc" style="font-size:13px; color:var(--brown-soft); margin:0 0 8px; text-align:center;">اختاري رمز سري من 4 أرقام باش تقدري تعدّلي خيمتك من أي جهاز وما أحد غيرك يقدر يعدّلها.</p>
+      <input class="pin-field" id="ownerPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="primary-cta" id="btnConfirmOwnerPin" type="button" style="flex:1; margin:0;">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Firestore Real-Time Sync (Guest-First + Short Code + Owner PIN) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, collection, addDoc, deleteDoc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCTHwhRnVjgqQM1hG-TzugYt75EgNeFaog",
+      authDomain: "kitty-b8747.firebaseapp.com",
+      projectId: "kitty-b8747",
+      storageBucket: "kitty-b8747.firebasestorage.app",
+      messagingSenderId: "710924160745",
+      appId: "1:710924160745:web:8fff97abcee1e4b3aa2a78",
+      measurementId: "G-T76B41TWKK"
+    };
+
+    const OWNERS_KEY = "libyan_tent_owners_v1";
+    function getOwnersMap() {
+      try { return JSON.parse(localStorage.getItem(OWNERS_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function setOwnerKey(slug, key) {
+      const map = getOwnersMap();
+      map[slug] = key;
+      try { localStorage.setItem(OWNERS_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function getOwnerKey(slug) {
+      return getOwnersMap()[slug] || "";
+    }
+    function clearOwnerKey(slug) {
+      const map = getOwnersMap();
+      delete map[slug];
+      try { localStorage.setItem(OWNERS_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function generateShortCode(len = 4) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out.toLowerCase();
+    }
+    function generateSecretKey() {
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    async function hashPin(pin, salt) {
+      const raw = `khemt:${salt}:${String(pin || "").trim()}`;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {}
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "f" + (h >>> 0).toString(16);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const rawSlug = (params.get("t") || params.get("tent") || "sara")
+      .trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const tentId = rawSlug || "sara";
+    // Only enter edit mode automatically if creator just created this tent (with matching local ownerKey)
+    const editParam = params.get("edit") === "1";
+
+    const codeLabel = document.getElementById("tentCodeLabel");
+    if (codeLabel) codeLabel.textContent = tentId.toUpperCase();
+
+    let db = null;
+    let tentRef = null;
+    let giftsCol = null;
+    let onlineReady = false;
+    let tentHasOwnerKey = false;
+    let tentOwnerKeyFromServer = "";
+    let tentOwnerPinHash = "";
+    let pinModalMode = "claim"; // "claim" | "unlock"
+    // Active editing session — ALWAYS starts false for visitors!
+    let editSessionActive = false;
+
+    if (editParam && getOwnerKey(tentId)) {
+      editSessionActive = true;
+      window.isTentOwner = true;
+      // Clean ?edit=1 from address bar immediately so copying the URL always shares guest mode!
+      try {
+        const cleanUrl = `${window.location.origin}${window.location.pathname}?t=${encodeURIComponent(tentId)}`;
+        window.history.replaceState({}, "", cleanUrl);
+      } catch (e) {}
+    } else {
+      window.isTentOwner = false;
+    }
+
+    function applyOwnerUI() {
+      const isEditing = !!(window.isTentOwner && editSessionActive);
+      const saveBtn = document.getElementById("btnSaveTentChanges");
+      const giftBtn = document.getElementById("btnOpenGiftDrawer");
+      const editBtn = document.getElementById("btnEditName");
+      const outfitStrip = document.getElementById("quickOutfitStrip");
+      const decorBtn = document.getElementById("btnToggleScene");
+      const guestBadge = document.getElementById("guestModeBadge");
+      const claimBtn = document.getElementById("btnClaimOwner");
+      const unlockBtn = document.getElementById("btnUnlockOwner");
+      const girlBtn = document.getElementById("btnChangeOutfitQuick");
+      const delBtn = document.getElementById("btnDeleteGift");
+
+      // Owner in edit mode vs Visitor/Main mode
+      if (saveBtn) saveBtn.classList.toggle("hidden", !isEditing);
+      if (giftBtn) giftBtn.classList.toggle("hidden", isEditing);
+      if (editBtn) editBtn.classList.toggle("hidden", !isEditing);
+      if (outfitStrip) outfitStrip.classList.toggle("hidden", !isEditing);
+      if (decorBtn) decorBtn.classList.toggle("hidden", !isEditing);
+      if (girlBtn) girlBtn.style.cursor = isEditing ? "pointer" : "default";
+      if (delBtn) delBtn.classList.toggle("hidden", !isEditing);
+
+      // Show visitor bar + "أنا صاحبة الخيمة" button whenever NOT editing
+      if (guestBadge) guestBadge.classList.toggle("hidden", isEditing);
+      if (unlockBtn) {
+        // Show "أنا صاحبة الخيمة" if tent has a PIN OR if this device owns it
+        const canUnlock = !!(tentOwnerPinHash || (tentOwnerKeyFromServer && getOwnerKey(tentId) === tentOwnerKeyFromServer));
+        unlockBtn.classList.toggle("hidden", !canUnlock);
+      }
+      // Show claim/lock button ONLY when tent has NO owner lock yet in Firestore
+      if (claimBtn) {
+        claimBtn.classList.toggle("hidden", !(!isEditing && !tentHasOwnerKey && onlineReady));
+      }
+    }
+
+    async function copyText(str, okMsg) {
+      try {
+        await navigator.clipboard.writeText(str);
+        if (typeof showToast === "function") showToast(okMsg);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (typeof showToast === "function") showToast(okMsg);
+      }
+    }
+
+    function openPinModal(mode) {
+      pinModalMode = mode;
+      const ov = document.getElementById("ownerPinOverlay");
+      const title = document.getElementById("ownerPinTitle");
+      const desc = document.getElementById("ownerPinDesc");
+      const input = document.getElementById("ownerPinInput");
+      if (mode === "claim") {
+        title.textContent = "قفل التعديل برمز سري";
+        desc.textContent = "اختاري رمز سري (4 أرقام أو أكثر) — باش تقدري تعدّلي خيمتك من أي جهاز، وما أحد غيرك يقدر يعدّلها.";
+      } else {
+        title.textContent = "أدخلي الرمز السري";
+        desc.textContent = "أدخلي الرمز السري الخاص بصاحبة الخيمة لفتح التعديل على خيمتك.";
+      }
+      if (input) input.value = "";
+      ov.classList.add("open");
+      setTimeout(() => input && input.focus(), 100);
+    }
+
+    function wireShareControls() {
+      const btnSaveChanges = document.getElementById("btnSaveTentChanges");
+      if (btnSaveChanges) {
+        btnSaveChanges.onclick = async () => {
+          if (!window.isTentOwner) return;
+          if (typeof saveState === "function") saveState();
+          btnSaveChanges.disabled = true;
+          const origTxt = btnSaveChanges.textContent;
+          btnSaveChanges.textContent = "جاري الحفظ...";
+          try {
+            if (onlineReady && tentRef) {
+              await setDoc(tentRef, {
+                tentName: state.tentName,
+                outfit: state.outfit,
+                decor: state.decor,
+                layout: state.layout
+              }, { merge: true });
+            }
+            // Exit edit mode back to main page showing Guest view + "أنا صاحبة الخيمة"!
+            editSessionActive = false;
+            window.isTentOwner = false;
+            applyOwnerUI();
+            if (typeof showToast === "function") showToast("تم حفظ التعديلات! هكي حتظهر خيمتك للزوار ✨");
+          } catch (e) {
+            if (typeof showToast === "function") showToast("صار خطأ بسيط، تأكدي من الإنترنت وجربي ثاني");
+          } finally {
+            btnSaveChanges.disabled = false;
+            btnSaveChanges.textContent = origTxt;
+          }
+        };
+      }
+
+      const btnCopyCode = document.getElementById("btnCopyCode");
+      if (btnCopyCode) {
+        btnCopyCode.onclick = () => copyText(tentId.toUpperCase(), `تم نسخ الكود: ${tentId.toUpperCase()} 📋`);
+      }
+
+      const btnShare = document.getElementById("btnShareTent");
+      if (btnShare) {
+        btnShare.onclick = () => {
+          // ALWAYS copy clean guest link (no edit param!)
+          const shortUrl = `${window.location.origin}${window.location.pathname}?t=${encodeURIComponent(tentId)}`;
+          copyText(shortUrl, "تم نسخ رابط الخيمة للزوار 💌");
+        };
+      }
+
+      const btnJoin = document.getElementById("btnJoinByCode");
+      const joinOv = document.getElementById("joinCodeOverlay");
+      const joinInput = document.getElementById("joinCodeInput");
+      const btnCloseJoin = document.getElementById("btnCloseJoinCode");
+      const btnConfirmJoin = document.getElementById("btnConfirmJoinCode");
+
+      if (btnJoin && joinOv) {
+        btnJoin.onclick = () => {
+          if (joinInput) joinInput.value = "";
+          joinOv.classList.add("open");
+          setTimeout(() => joinInput && joinInput.focus(), 100);
+        };
+      }
+      if (btnCloseJoin && joinOv) {
+        btnCloseJoin.onclick = () => joinOv.classList.remove("open");
+      }
+      if (joinOv) {
+        joinOv.addEventListener("click", (e) => { if (e.target === joinOv) joinOv.classList.remove("open"); });
+      }
+      if (btnConfirmJoin && joinInput) {
+        const go = () => {
+          const code = joinInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+          if (!code) { if (typeof showToast === "function") showToast("اكتب كود الخيمة أولاً"); return; }
+          // Joining by code ALWAYS opens in Guest/Visitor mode!
+          window.location.href = `${window.location.origin}${window.location.pathname}?t=${encodeURIComponent(code)}`;
+        };
+        btnConfirmJoin.onclick = go;
+        joinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      }
+
+      const btnNew = document.getElementById("btnNewTent");
+      if (btnNew) {
+        btnNew.onclick = () => {
+          const ov = document.getElementById("nameOverlay");
+          const pinWrap = document.getElementById("newTentPinWrap");
+          const pinInp = document.getElementById("newTentPinInput");
+          document.getElementById("tentNameInput").value = "";
+          if (pinInp) pinInp.value = "";
+          if (pinWrap) pinWrap.classList.remove("hidden");
+          ov.dataset.mode = "new_tent";
+          ov.classList.add("open");
+        };
+      }
+
+      const btnEdit = document.getElementById("btnEditName");
+      if (btnEdit) {
+        btnEdit.addEventListener("click", () => {
+          const pinWrap = document.getElementById("newTentPinWrap");
+          if (pinWrap) pinWrap.classList.add("hidden");
+        });
+      }
+
+      const btnClaim = document.getElementById("btnClaimOwner");
+      if (btnClaim) {
+        btnClaim.onclick = () => openPinModal("claim");
+      }
+
+      const btnUnlock = document.getElementById("btnUnlockOwner");
+      if (btnUnlock) {
+        btnUnlock.onclick = () => {
+          // If this tent has NO PIN but this device holds the ownerKey, unlock directly!
+          if (!tentOwnerPinHash && tentOwnerKeyFromServer && getOwnerKey(tentId) === tentOwnerKeyFromServer) {
+            window.isTentOwner = true;
+            editSessionActive = true;
+            applyOwnerUI();
+            if (typeof showToast === "function") showToast("انفتح لك التعديل يا صاحبة الخيمة ✨");
+            return;
+          }
+          openPinModal("unlock");
+        };
+      }
+
+      const pinOv = document.getElementById("ownerPinOverlay");
+      const btnClosePin = document.getElementById("btnCloseOwnerPin");
+      const btnConfirmPin = document.getElementById("btnConfirmOwnerPin");
+      const pinInput = document.getElementById("ownerPinInput");
+
+      if (btnClosePin && pinOv) {
+        btnClosePin.onclick = () => pinOv.classList.remove("open");
+      }
+      if (pinOv) {
+        pinOv.addEventListener("click", (e) => { if (e.target === pinOv) pinOv.classList.remove("open"); });
+      }
+      if (btnConfirmPin && pinInput) {
+        const handlePinConfirm = async () => {
+          const pin = pinInput.value.trim();
+          if (pin.length < 4) {
+            if (typeof showToast === "function") showToast("الرمز السري لازم يكون 4 أرقام على الأقل");
+            return;
+          }
+          if (pinModalMode === "claim") {
+            if (!tentRef || tentHasOwnerKey) return;
+            const secret = generateSecretKey();
+            const pinHash = await hashPin(pin, tentId);
+            setOwnerKey(tentId, secret);
+            try {
+              await setDoc(tentRef, { ownerKey: secret, ownerPinHash: pinHash }, { merge: true });
+              tentHasOwnerKey = true;
+              tentOwnerKeyFromServer = secret;
+              tentOwnerPinHash = pinHash;
+              window.isTentOwner = true;
+              editSessionActive = true;
+              pinOv.classList.remove("open");
+              applyOwnerUI();
+              if (typeof showToast === "function") showToast("تم قفل الخيمة برمزك السري وانفتح لك التعديل 🔒");
+            } catch (e) {
+              if (typeof showToast === "function") showToast("صار خطأ بسيط، جربي مرة ثانية");
+            }
+          } else {
+            const enteredHash = await hashPin(pin, tentId);
+            if (tentOwnerPinHash && enteredHash === tentOwnerPinHash) {
+              if (tentOwnerKeyFromServer) setOwnerKey(tentId, tentOwnerKeyFromServer);
+              window.isTentOwner = true;
+              editSessionActive = true;
+              pinOv.classList.remove("open");
+              applyOwnerUI();
+              if (typeof showToast === "function") showToast("أهلاً يا صاحبة الخيمة! انفتح لك التعديل ✨");
+            } else {
+              if (typeof showToast === "function") showToast("الرمز السري غير صحيح ❌");
+            }
+          }
+        };
+        btnConfirmPin.onclick = handlePinConfirm;
+        pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handlePinConfirm(); });
+      }
+    }
+
+    const origSave = document.getElementById("btnSaveName");
+    if (origSave) {
+      origSave.addEventListener("click", async () => {
+        const ov = document.getElementById("nameOverlay");
+        const nameVal = document.getElementById("tentNameInput").value.trim();
+        const pinWrap = document.getElementById("newTentPinWrap");
+        if (ov.dataset.mode === "new_tent") {
+          if (!nameVal) { if (typeof showToast === "function") showToast("اكتبي اسمك أو اسم الخيمة"); return; }
+          const pinVal = (document.getElementById("newTentPinInput")?.value || "").trim();
+          if (pinVal.length < 4) {
+            if (typeof showToast === "function") showToast("حطي رمز سري من 4 أرقام على الأقل لحماية خيمتك 🔒");
+            return;
+          }
+          ov.dataset.mode = "";
+          if (pinWrap) pinWrap.classList.add("hidden");
+          origSave.disabled = true;
+          const slug = generateShortCode(4);
+          const ownerSecret = generateSecretKey();
+          const pinHash = await hashPin(pinVal, slug);
+          setOwnerKey(slug, ownerSecret);
+          const finalName = nameVal.startsWith("خيمة") ? nameVal : "خيمة " + nameVal;
+          const payload = {
+            tentName: finalName,
+            outfit: state.outfit,
+            decor: state.decor,
+            layout: state.layout,
+            ownerKey: ownerSecret,
+            ownerPinHash: pinHash,
+            createdAt: serverTimestamp()
+          };
+          if (db) {
+            try {
+              await setDoc(doc(db, "tents", slug), payload, { merge: true });
+            } catch (e) {
+              origSave.disabled = false;
+              if (typeof showToast === "function") showToast("تعذر إنشاء الخيمة، تأكدي من الإنترنت وجربي ثاني");
+              return;
+            }
+          }
+          // Open the newly created tent in edit mode for the creator only (clean URL wipes ?edit=1 right away!)
+          window.location.href = `${window.location.origin}${window.location.pathname}?t=${encodeURIComponent(slug)}&edit=1`;
+          return;
+        }
+        if (window.isTentOwner && editSessionActive && onlineReady && tentRef && nameVal) {
+          try {
+            await setDoc(tentRef, { tentName: nameVal }, { merge: true });
+          } catch (e) {}
+        }
+      });
+    }
+
+    async function syncTentMeta() {
+      if (!onlineReady || !tentRef || !window.isTentOwner || !editSessionActive) return;
+      try {
+        await setDoc(tentRef, {
+          tentName: state.tentName,
+          outfit: state.outfit,
+          decor: state.decor,
+          layout: state.layout
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    window._syncMetaDebounced = null;
+    window.addEventListener("click", (e) => {
+      if (!window.isTentOwner || !editSessionActive) return;
+      if (e.target.closest(".outfit-chip, .toggle-btn, #btnDoneDecor, #btnResetLayout, #btnChangeOutfitQuick")) {
+        clearTimeout(window._syncMetaDebounced);
+        window._syncMetaDebounced = setTimeout(syncTentMeta, 250);
+      }
+    });
+    ["slWidth", "slLeft", "slBottom", "slZ"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => syncTentMeta());
+    });
+
+    const origNext = document.getElementById("btnNextStep");
+    if (origNext) {
+      origNext.addEventListener("click", async () => {
+        if (typeof drawerStep !== "undefined" && drawerStep === 2 && onlineReady && giftsCol) {
+          setTimeout(async () => {
+            const last = state.gifts[state.gifts.length - 1];
+            if (last && !last._synced) {
+              last._synced = true;
+              try {
+                await addDoc(giftsCol, {
+                  itemId: last.itemId,
+                  extraId: last.extraId || "",
+                  sender: last.sender,
+                  message: last.message,
+                  createdAt: serverTimestamp()
+                });
+              } catch (err) {
+                console.warn("Firestore addGift error:", err);
+              }
+            }
+          }, 50);
+        }
+      });
+    }
+
+    const origDel = document.getElementById("btnDeleteGift");
+    if (origDel) {
+      origDel.addEventListener("click", async () => {
+        if (!window.isTentOwner || !editSessionActive) return;
+        if (onlineReady && activeReadId && !activeReadId.startsWith("g_")) {
+          try {
+            await deleteDoc(doc(db, "tents", tentId, "gifts", activeReadId));
+          } catch (e) {}
+        }
+      });
+    }
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      tentRef = doc(db, "tents", tentId);
+      giftsCol = collection(db, "tents", tentId, "gifts");
+
+      onSnapshot(tentRef, (snap) => {
+        onlineReady = true;
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.tentName) state.tentName = d.tentName;
+          if (d.outfit) state.outfit = d.outfit;
+          if (d.decor) state.decor = { ...state.decor, ...d.decor };
+          if (d.layout) state.layout = { ...state.layout, ...d.layout };
+
+          tentOwnerPinHash = d.ownerPinHash || "";
+          tentOwnerKeyFromServer = d.ownerKey || "";
+          tentHasOwnerKey = !!d.ownerKey;
+
+          // IMPORTANT: NEVER auto-grant edit mode just from opening a link or entering a code!
+          // Edit mode stays active ONLY if creator just created it (?edit=1) or unlocked via PIN.
+          if (editSessionActive && tentOwnerKeyFromServer && getOwnerKey(tentId) !== tentOwnerKeyFromServer) {
+            editSessionActive = false;
+            window.isTentOwner = false;
+          }
+          renderAll();
+          applyOwnerUI();
+        } else {
+          tentHasOwnerKey = false;
+          tentOwnerPinHash = "";
+          tentOwnerKeyFromServer = "";
+          applyOwnerUI();
+        }
+      }, (err) => {
+        console.warn("Firestore tent listener warning:", err.message);
+      });
+
+      const q = query(giftsCol, orderBy("createdAt", "asc"));
+      onSnapshot(q, (snap) => {
+        onlineReady = true;
+        if (!snap.empty) {
+          state.gifts = snap.docs.map(d => ({
+            id: d.id,
+            _synced: true,
+            ...d.data()
+          }));
+          renderAll();
+          applyOwnerUI();
+        } else if (snap.metadata && !snap.metadata.fromCache) {
+          state.gifts = [];
+          renderAll();
+          applyOwnerUI();
+        }
+      }, (err) => {
+        console.warn("Firestore gifts listener warning:", err.message);
+      });
+    } catch (e) {
+      console.warn("Firebase init fallback to local mode:", e);
+    }
+
+    wireShareControls();
+    applyOwnerUI();
+  </script>
+</body>
+</html>
